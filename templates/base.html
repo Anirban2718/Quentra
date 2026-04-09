@@ -1,0 +1,168 @@
+<!-- Header Part -->
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quentra</title>
+    <link href="https://getbootstrap.com/docs/4.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Playfair+Display:700,900" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Monoton&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="{% static 'images/favicon.png' %}">
+    <link href="{% static 'css/blog.css' %}" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+  </head>
+<body class="site-body">
+    <div class="container site-shell">
+      <header class="blog-header py-3">
+        <div class="row flex-nowrap justify-content-between align-items-center">
+          <div class="col-md-3 pt-1">
+            <a class="blog-header-logo text-dark" href="/">Quentra</a>
+          </div>
+          <div class="col-md-4 blog-header-search">
+            <form action="{% url 'search' %}" method="GET" class="header-search-form">
+              <div class="input-group">
+                <input class="form-control" type="text" name="keyword" value="{{ keyword }}" placeholder="Enter search term..." aria-label="Enter search term..." aria-describedby="button-search" />
+                <button type="submit" class="btn btn-warning" id="button-search" type="button">Go!</button>
+            </div>
+            </form>
+          </div>
+          <div class="col-md-5 d-flex justify-content-end align-items-center header-actions">
+            {% if not user.is_authenticated %}
+            <a class="header-action-link header-action-link-primary write-blog-link" href="{% url 'login' %}">Write a blog</a>
+            <a class="btn btn-sm btn-warning header-auth-btn" href="{% url 'login' %}">Login</a>
+            <a class="btn btn-sm btn-outline-secondary" href="{% url 'register' %}">Register</a>
+            {% else %}
+            <span><a class="header-action-link header-action-link-primary write-blog-link" href="{% url 'add_post' %}">Write a blog</a></span>
+            <div class="dropdown">
+              <button class="header-account-toggle dropdown-toggle" type="button" id="accountMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                <span class="header-account-icon" aria-hidden="true">
+                  <i class="fa fa-user-o"></i>
+                </span>
+                <span class="sr-only">Open account menu</span>
+              </button>
+              <div class="dropdown-menu dropdown-menu-right header-account-menu" aria-labelledby="accountMenuButton">
+                <div class="header-account-summary">
+                  <div class="header-account-name-row">
+                    <strong>{{ user.get_full_name|default:user.username }}</strong>
+                    <span class="header-account-role">{% if account_type %}{{ account_type }}{% else %}Member{% endif %}</span>
+                  </div>
+                  {% if user.email %}
+                  <span class="header-account-email">{{ user.email }}</span>
+                  {% endif %}
+                </div>
+                <a class="dropdown-item" href="{% url 'dashboard' %}">Dashboard</a>
+                <div class="dropdown-divider"></div>
+                <a class="dropdown-item text-danger" href="{% url 'logout' %}">Sign out</a>
+              </div>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+      </header>
+
+      <div class="nav-scroller py-1 mb-2">
+        <nav class="nav d-flex justify-content-between">
+          {% for cat in categories %}
+          <a class="nav-pill-link" href="{% url 'posts_by_category' cat.id %}">{{ cat.category_name }}</a>
+          {% endfor %}
+        </nav>
+      </div>
+
+<!-- Main Content Part -->
+{% block content %}
+
+{% endblock %}
+
+<!-- Footer Part -->
+<footer class="blog-footer">
+    <p>Django blog built with love by <a href="#">Anirban Roy</a></p>
+    {% if social_links %}
+    <div class="footer-social">
+      <span class="footer-social-title">Follow us</span>
+      <div class="footer-social-links">
+        {% for social in social_links %}
+        <a href="{{ social.link }}" target="_blank" rel="noopener noreferrer">{{ social.platform }}</a>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </footer>
+  <script>
+    window.addEventListener('DOMContentLoaded', function () {
+      const slider = document.querySelector('[data-featured-slider]');
+      if (!slider) return;
+
+      const items = Array.from(slider.querySelectorAll('[data-featured-item]'));
+      const frame = slider.querySelector('[data-featured-frame]');
+      const title = slider.querySelector('[data-featured-title]');
+      const meta = slider.querySelector('[data-featured-meta]');
+      const description = slider.querySelector('[data-featured-description]');
+      const link = slider.querySelector('[data-featured-link]');
+      let currentIndex = 0;
+      let intervalId = null;
+      let isAnimating = false;
+
+      if (!frame || items.length < 2) return;
+
+      function renderSlide(index) {
+        const item = items[index];
+        const itemMeta = item.querySelector('[data-featured-item-meta]');
+        const itemTitle = item.querySelector('[data-featured-item-title]');
+        const itemDescription = item.querySelector('[data-featured-item-description]');
+
+        frame.style.backgroundImage = "url('" + item.dataset.image + "')";
+        meta.textContent = itemMeta ? itemMeta.textContent : '';
+        title.textContent = itemTitle ? itemTitle.textContent : '';
+        description.textContent = itemDescription ? itemDescription.textContent : '';
+        link.href = item.dataset.link;
+        currentIndex = index;
+      }
+
+      function animateTo(index) {
+        if (isAnimating) return;
+        isAnimating = true;
+        frame.classList.add('is-transitioning');
+
+        window.setTimeout(function () {
+          renderSlide(index);
+          frame.classList.add('is-transitioning-in');
+        }, 120);
+
+        window.setTimeout(function () {
+          frame.classList.remove('is-transitioning', 'is-transitioning-in');
+          isAnimating = false;
+        }, 280);
+      }
+
+      function goToNext() {
+        animateTo((currentIndex + 1) % items.length);
+      }
+
+      function startAutoSlide() {
+        stopAutoSlide();
+        intervalId = window.setInterval(goToNext, 2000);
+      }
+
+      function stopAutoSlide() {
+        if (intervalId) {
+          window.clearInterval(intervalId);
+          intervalId = null;
+        }
+      }
+
+      slider.addEventListener('mouseenter', stopAutoSlide);
+      slider.addEventListener('mouseleave', startAutoSlide);
+
+      renderSlide(0);
+      startAutoSlide();
+    });
+  </script>
+  <script src="https://code.jquery.com/jquery-3.2.1.slim.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js"></script>
+  <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js"></script>
+  </body>
+  </html>

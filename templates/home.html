@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+  {% block content %}    
+
+  <h3 class="section-kicker">Featured Post</h3>
+  {% if featured_posts %}
+  <div class="featured-slider" data-featured-slider>
+    <article class="jumbotron hero-banner p-3 p-md-5 text-white rounded bg-dark featured-frame" data-featured-frame style="background-image: url({{ featured_posts.0.featured_image.url }});background-blend-mode: overlay;background-size:cover;">
+      <div class="col-md-8 px-0">
+        <small class="featured-slide-meta" data-featured-meta>{{ featured_posts.0.created_at | timesince }} ago | {{ featured_posts.0.author }}</small>
+        <h1 class="display-4 font-italic" data-featured-title>{{ featured_posts.0.title }}</h1>
+        <p class="lead my-3" data-featured-description>{{ featured_posts.0.short_description | truncatewords:25 }}</p>
+        <p class="lead mb-0"><a href="{% url 'blogs' featured_posts.0.slug  %}" class="hero-link-button" data-featured-link>Continue reading</a></p>
+      </div>
+    </article>
+    {% if featured_posts|length > 1 %}
+    <div class="featured-slider-source" hidden>
+      {% for post in featured_posts %}
+      <div
+        class="featured-slider-item"
+        data-featured-item
+        data-image="{{ post.featured_image.url }}"
+        data-link="{% url 'blogs' post.slug %}">
+        <span data-featured-item-meta>{{ post.created_at | timesince }} ago | {{ post.author }}</span>
+        <span data-featured-item-title>{{ post.title }}</span>
+        <span data-featured-item-description>{{ post.short_description | truncatewords:25 }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+  {% endif %}
+
+
+  <!-- Recent Articles -->
+  <h3 class="section-kicker">Recent Articles</h3>
+  <main role="main" class="home-main">
+    <div class="row">
+      <div class="col-md-8 blog-main">
+        {% for post in posts %}
+        <div class="card border-0 content-card article-preview-card" style="background-image: linear-gradient(rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.34)), url('{{ post.featured_image.url }}');">
+          <div class="card-body">
+            <h3> <a href="{% url 'blogs' post.slug  %}" class="post-title-link">{{ post.title }}</a></h3>
+            <small class="mb-1 text-muted">{{ post.created_at | timesince }} ago | {{ post.author }}</small>
+            <p class="card-text">{{ post.short_description | truncatewords:25 }}</p>
+            <a href="{% url 'blogs' post.slug  %}" class="inline-link-button">Read article</a>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      <!-- /.blog-main -->
+
+      <aside class="col-md-4 blog-sidebar">
+        <div class="p-3 mb-3 bg-light rounded content-panel">
+          <h4 class="font-italic">{{ about.about_heading }}</h4>
+          <p class="mb-0">{{ about.about_description }}</p>
+        </div>
+      </aside><!-- /.blog-sidebar -->
+
+    </div><!-- /.row -->
+
+  </main><!-- /.container -->
+
+{% endblock %}

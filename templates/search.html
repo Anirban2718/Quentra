@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h3 class="text-warning" style="letter-spacing: 2px;">Search Term - {{ keyword }}</h3>
+<div class="row mb-2">
+  {% if blogs %}
+  {% for i in blogs %}
+  <div class="col-md-6">
+    <div class="card border-0 content-card article-preview-card" style="background-image: linear-gradient(rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.34)), url('{{ i.featured_image.url }}');">
+      <div class="card-body">
+        <h3><a href="{% url 'blogs' i.slug  %}" class="post-title-link">{{ i.title }}</a></h3>
+        <small class="mb-1 text-muted">{{ i.created_at | timesince }} ago | {{ i.author }}</small>
+        <p class="card-text">{{ i.short_description | truncatewords:25 }}</p>
+        <a href="{% url 'blogs' i.slug  %}" class="inline-link-button">Read article</a>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+  {% else %}
+  <p>No posts found</p>
+  {% endif %}
+  
+</div>
+
+{% endblock %}

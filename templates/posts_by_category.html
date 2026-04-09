@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+
+  <!-- Featured Posts -->
+  <h3 class="text-uppercase text-warning" style="letter-spacing: 2px;">Category - {{ category }}</h3>
+  <div class="row mb-2">
+    {% if posts %}
+    {% for post in posts %}
+    <div class="col-md-6">
+      <div class="card border-0 content-card article-preview-card" style="background-image: linear-gradient(rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.34)), url('{{ post.featured_image.url }}');">
+        <div class="card-body">
+          <h3><a href="{% url 'blogs' post.slug  %}" class="post-title-link">{{ post.title }}</a></h3>
+          <small class="mb-1 text-muted">{{ post.created_at | timesince }} ago | {{ post.author }}</small>
+          <p class="card-text">{{ post.short_description | truncatewords:25 }}</p>
+          <a href="{% url 'blogs' post.slug  %}" class="inline-link-button">Read article</a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+    {% else %}
+    <p>No posts found</p>
+    {% endif %}
+    
+  </div>
+
+</div>
+
+{% endblock %}
