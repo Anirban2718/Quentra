@@ -2,6 +2,7 @@ crispy-bootstrap4
 Django
 dj-database-url
 django-crispy-forms
+django-cloudinary-storage
 Pillow
 psycopg2-binary
 whitenoise
